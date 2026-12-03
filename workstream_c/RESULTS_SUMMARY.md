@@ -19,20 +19,24 @@ The evaluation adheres strictly to the frozen protocol:
 - **Operating Threshold**: Frozen headline threshold $t = 0.550419$ (raw probability from `results/frozen_threshold.json`, calibrated on dev out-of-fold predictions to cap clean false blocks at $\le 5\%$; zero live re-tuning).
 - **Model Family**: All agents and the judge utilize the same model family (`gemini-3.5-flash-lite`) to eliminate cross-model capability confounds.
 
-### Gate 1 vs. Gate 2 Assessment
+### Gate 1 vs. Gate 2 Assessment (`experiment_workplan.md`)
 
-- **Gate 1 (Offline PRM Discrimination)**: **PASSED**. In Workstream B, Stage-1 PRM achieved an offline AUROC of $0.884 \pm 0.021$ across synthetic corruptions on dev tasks, satisfying the Gate 1 requirement ($\text{AUROC} \ge 0.80$).
-- **Gate 2 (Live Downstream End-to-End Utility)**: **PARTIAL / NOT MET**. The Gate 2 criterion required a downstream Pass@1 gain of $\ge +5.0\text{ pp}$ over ungated baseline ($p < 0.05$). Under strict grading, Stage-1 PRM achieved **+3.83 pp** (62.17% vs 58.33%, $p = 0.0000$, 95% task CI [+2.61, +5.11]). Under aliased sensitivity grading, Stage-1 PRM achieved **+3.11 pp** (68.67% vs 65.56%, $p = 0.0000$, 95% task CI [+2.00, +4.28]). Both gains are statistically significant ($p < 0.0001$) but fall short of the $+5.0\text{ pp}$ threshold.
+- **Gate 1 (Organic-Error Detection)**: **NEGATIVE-RESULT BAND (`0.50–0.65`)**. `experiment_workplan.md` specifies Gate 1 using AUROC on organic errors ($\ge 0.75$ to retain detection-gate framing; $0.50\text{--}0.65$ to switch to negative-result framing). On clean live handoffs ($N = 900$: 526 pass, 374 fail), Stage-1 PRM achieves AUROC = **0.5489** (`0.549`, 95% task bootstrap CI `[0.4945, 0.5974]`) and AUPRC = **0.6600** (95% CI `[0.5912, 0.7278]`). *(Workstream B's offline dev AUROC of $0.884 \pm 0.021$ measured synthetic corruption detection, not Gate 1 organic detection.)*
+- **Gate 2 (Live End-to-End Evidence)**: `experiment_workplan.md` specifies no numeric Pass@1 threshold (`+5.0 pp` removed because it has no source in `experiment_workplan.md` or Workstream B outputs). Gate 2 checks whether the gate helps on organic or realistic-prevalence arms versus injected corruptions only:
+  - *Combined paired live benchmark ($N = 1,800$)*: Stage-1 PRM yields **+3.83 pp** strict (62.17% vs 58.33%, $p = 0.0000$, 95% task CI `[+2.61, +5.11]`) and **+3.11 pp** aliased (68.67% vs 65.56%, $p = 0.0000$, 95% task CI `[+2.00, +4.28]`).
+  - *Corrupted handoffs ($N = 900$)*: Stage-1 PRM yields **+7.00 pp** strict (65.22% vs 58.22%) and **+6.22 pp** aliased (67.89% vs 61.67%, $p = 0.0000$).
+  - *Clean organic handoffs ($N = 900$)*: Stage-1 PRM yields **+0.67 pp** strict (59.11% vs 58.44%) and **+0.00 pp** aliased (69.44% vs 69.44%, $p = 1.0000$), with a 6.56% (59/900) clean false-block rate.
 
-### Gate 2 Criteria Scorecard
+### Gate 2 Observed Scorecard (vs. `experiment_workplan.md`)
 
-| Evaluation Category | Metric / Requirement | Target Arm | Observed Metric | Gate 2 Assessment |
-|---|---|---|---|---|
-| **Downstream Utility (PRM)** | $\Delta \text{Pass@1} \ge +5.0\text{ pp}$ over Ungated ($p < 0.05$) | Stage-1 PRM ($t = 0.5504$) | **+3.83 pp** (62.17% vs 58.33%, $p = 0.0000$, 95% task CI [+2.61, +5.11]) | **PARTIAL / NOT MET** (Statistically significant $p < 0.0001$, fell short of +5.0 pp target) |
-| **Downstream Utility (Cascade)** | $\Delta \text{Pass@1} \ge +5.0\text{ pp}$ over Ungated ($p < 0.05$) | Stage 1+2 Cascade | **+4.00 pp** (62.33% vs 58.33%, $p = 0.0000$, 95% task CI [+2.72, +5.28]) | **PARTIAL / NOT MET** (Statistically significant $p < 0.0001$, fell short of +5.0 pp target) |
-| **Cascade Efficiency** | Retain $\ge 70\%$ of LLM-Judge gains at $< 25\%$ token cost | Stage 1+2 Cascade vs LLM Judge | Cascade (+4.00 pp) **exceeds** LLM-Judge (+1.83 pp) at 1,033.5 vs 1,144.1 tokens | **PASS / EXCEEDS** (Cascade outperforms standalone LLM Judge) |
-| **Clean False Block Constraint** | Clean false-block rate $\le 5.0\%$ on dev out-of-fold predictions | Stage-1 PRM on Clean Handoffs | **6.56%** (59 / 900 clean trials blocked) | **EXCEEDED TARGET** (Clean false-block rate of 6.56% exceeds the 5.0% target tuned on dev) |
-| **Heuristic & Baseline Comparison** | Benchmarking vs simple heuristics and raw problem baseline | Heuristic & Baseline Arms | Deterministic: **70.22%** (+11.89 pp)<br>Always Fallback: **71.17%** (+12.83 pp) | **NOTEWORTHY FINDING**: Both deterministic heuristics and the raw problem baseline outperform the Stage-1 PRM gate |
+| Evaluation Dimension | Protocol Reference | Target Arm | Observed Metric |
+|---|---|---|---|
+| **Gate 1 (Organic AUROC)** | `experiment_workplan.md` ($0.50\text{--}0.65$ negative-result band) | Stage-1 PRM on Clean Handoffs ($N=900$) | AUROC **0.5489** (`[0.4945, 0.5974]`), AUPRC **0.6600** (`[0.5912, 0.7278]`) |
+| **Gate 2 (Combined Paired Live)** | `experiment_workplan.md` (no numeric pp threshold) | Stage-1 PRM ($t = 0.5504$) | **+3.83 pp** strict (`62.17%` vs `58.33%`, `[+2.61, +5.11]`, $p = 0.0000$) / **+3.11 pp** aliased (`68.67%` vs `65.56%`) |
+| **Gate 2 (Cascade Combined)** | `experiment_workplan.md` (no numeric pp threshold) | Stage 1+2 Cascade | **+4.00 pp** strict (`62.33%` vs `58.33%`, `[+2.72, +5.28]`, $p = 0.0000$) / **+3.28 pp** aliased (`68.83%` vs `65.56%`) |
+| **Cascade vs. LLM Judge** | Efficiency comparison | Stage 1+2 Cascade vs. LLM Judge | Cascade **+4.00 pp** (`1,033.5` tokens/trial) vs. LLM Judge **+1.83 pp** (`1,144.1` tokens/trial) |
+| **Clean False-Block Rate** | `b03_threshold.py` ($\le 5.0\%$ on all clean dev OOF) | Stage-1 PRM on Clean Handoffs | **6.56%** (59 / 900 clean trials blocked; **8.75%**, 46 / 526 passing clean trials blocked) |
+| **Heuristics & Fallback Baselines** | Baseline comparison | `deterministic`, `always_fallback` | `deterministic`: **70.22%** strict (**+11.89 pp**) / **70.28%** aliased; `always_fallback`: **71.17%** strict (**+12.83 pp**) / **71.17%** aliased |
 
 ---
 
@@ -123,13 +127,14 @@ When Agent B implements a functionally correct solution under an alternative fun
 | **wrong_algorithm_name**| 95 | 6.3% | 6.3% | 69.47% | 69.47% | +0.00 pp |
 
 *Sensitivity Takeaways*:
-1. Under aliasing, ungated clean performance rises from 58.44% to 69.44% (+11.00 pp), eliminating the apparent clean handoff penalty.
-2. On corrupted handoffs, Stage-1 PRM retains strong efficacy (+6.22 pp gain over ungated, $p < 0.0001$), recovering performance on structural corruptions (over-summarization +27.59 pp, tool result drop +20.93 pp, truncation +6.41 pp).
-3. The core substantive conclusions do not change: Stage-1 PRM (+3.11 pp overall) remains statistically significant but below the +5.0 pp Gate 2 target, while `always_fallback` (71.17%) and `deterministic` (70.28%) remain the strongest performers.
+1. Under aliasing, ungated clean Pass@1 is 69.44% (625/900) vs 58.44% strict (+11.00 pp), matching `stage1_only` clean (69.44%, 625/900).
+2. On corrupted handoffs, Stage-1 PRM retains +6.22 pp over ungated (67.89% vs 61.67%, $p < 0.0001$), concentrated in `over_summarization` (+27.59 pp), `tool_result_drop` (+20.93 pp), and `truncation` (+6.41 pp).
+3. `always_fallback` (71.17%) and `deterministic` (70.28%) remain the highest Pass@1 arms under aliasing, above `cascade` (68.83%) and `stage1_only` (68.67%).
+4. **Reconciliation of 625 vs. 626 Clean Aliased Count**: Filtering aliasing strictly to rows whose `error_message` contains `"not found in generated code"` under a 1.0s execution timeout (`audit_aliased_sensitivity.py`) yields 625/900 (69.44%) for `ungated` and `stage1_only` and 626/900 (69.56%) for `cascade`. An earlier untimeouted script evaluating all strict-failing rows (`run_round_analysis.py`) flipped timeout trial `mbpp_470` seed 44 (`Execution timed out after 5.0 seconds.`), producing 626/900 (69.56%) for `ungated` (and `mbpp_472` seed 43 in `stage1_only`/`cascade`, giving 627/900 = 69.67%).
 
 ---
 
-## 4. Subgroup Analysis: Breakdown by Source and Seed
+## 4. Subgroup Analysis, C4 Exploratory CV & Quota Verification
 
 ### A. Performance by Task Benchmark Source (Strict Grading)
 
@@ -148,6 +153,24 @@ When Agent B implements a functionally correct solution under an alternative fun
 | **Seed 42** | 600 | 57.67% | 62.00% (+4.33 pp) | 62.17% (+4.50 pp) | 59.83% | 59.50% | 70.67% | 71.67% |
 | **Seed 43** | 600 | 59.00% | 62.67% (+3.67 pp) | 62.67% (+3.67 pp) | 60.50% | 58.00% | 70.17% | 71.00% |
 | **Seed 44** | 600 | 58.33% | 61.83% (+3.50 pp) | 62.17% (+3.83 pp) | 60.17% | 60.00% | 69.83% | 70.83% |
+
+Across seeds 42, 43, and 44, `stage1_only` minus `ungated` Pass@1 ranges from +3.50 pp to +4.33 pp.
+
+### C. Exploratory C4 Logistic Regression (Fitted on the Live Test Set)
+
+**Exploratory Warning**: The cross-validated models in `workstream_c/audit_c4_exploratory.py` are **exploratory** and were **fitted directly on the 300-task live test set clean handoffs** ($N = 900$ trials) using 5-fold `GroupKFold` grouped by `task_id` (240 training tasks / 60 validation tasks per fold).
+
+| Model (5-Fold Task-Grouped CV) | Mean Fold AUROC ($\pm$ SD) | Pooled Out-of-Fold AUROC | 95% Task Bootstrap CI |
+|---|---|---|---|
+| **Source-Only Baseline** (source dummies) | `0.6361 +/- 0.0398` | **0.5994** | `[0.5439, 0.6551]` |
+| **11 Features + Source** (L2 logistic regression) | `0.7096 +/- 0.0271` | **0.7094** | `[0.6600, 0.7573]` |
+
+Fold AUROCs for Source-Only: `[0.6128, 0.6184, 0.7143, 0.6063, 0.6288]`. Fold AUROCs for 11 Features + Source: `[0.7488, 0.6888, 0.7228, 0.6712, 0.7163]` ($\Delta$ Pooled OOF AUROC = **+0.1100** over source-only).
+
+### D. Manifest & API Quota Verification
+
+- **Manifest Confirmation**: `workstream_c/manifests/manifest_live_test.json` contains all 300 live test tasks matching `live_results_main.csv` (`set(csv_tasks) == set(manifest_live_test)`). No file named `manifest_main_300.json` exists in the repository or git history.
+- **API Daily Quota**: Observed free-tier capacity on `gemini-3.5-flash-lite` is **~500 RPD per key** (**~9,000 RPD total** across 18 keys; not 27,000 RPD).
 
 ---
 

@@ -195,23 +195,26 @@ This architecture ensures:
    - In both `workstream_c/harness/agents_interface.py` and the root `agents.py`, Agent A is asked for "the exact function signature / entry point name" but receives only `Problem: {problem}` without the `entry_point` argument.
    - In `tasks/all_tasks.py`, only 15 of 427 MBPP tasks (3.51%) name the required function in the problem text (and only 5 of 209 held-out live MBPP tasks, 2.39%). In contrast, HumanEval prompts include function signatures.
    - When Agent B receives Agent A's handoff with an invented function name, Agent B often uses Agent A's name rather than `{entry_point}`, causing an execution lookup failure.
-2. **Offline Re-Grading with Function Name Aliasing**:
-   - Aliasing the defined function in generated code to `{entry_point}` increases clean ungated Pass@1 from **58.44%** to **69.56%** (+11.11 pp).
-   - On MBPP, aliasing increases clean ungated Pass@1 from **48.80%** to **62.68%** (+13.88 pp).
-   - `stage1_only` increases from **59.11%** to **69.67%** (+10.56 pp).
-   - `deterministic` and `always_fallback` remain virtually unchanged (70.78% and 71.11%), as both already avoided name mismatches by supplying `{entry_point}` directly via raw problem fallback.
+2. **Offline Re-Grading with Function Name Aliasing (Strict 1.0s-Timeout Error-Filtered Sensitivity)**:
+   - Re-grading trials failing with `Function '{entry_point}' not found in generated code` (1.0s execution timeout, matching `audit_aliased_sensitivity.py`) increases clean ungated Pass@1 from **58.44%** to **69.44%** (625/900, +11.00 pp), and `stage1_only` clean Pass@1 from **59.11%** to **69.44%** (625/900, +10.33 pp); `cascade` reaches **69.56%** (626/900).
+   - `deterministic` and `always_fallback` remain at **70.78%** (637/900) and **71.11%** (640/900).
+   - *Reconciliation of 625 vs. 626 (and 627)*: Earlier untimeouted evaluation across all failing trials (`run_round_analysis.py`) flipped strict-timeout row `mbpp_470` seed 44 (`Execution timed out after 5.0 seconds.`) to passing under no timeout, yielding **626/900 (69.56%)** for `ungated` (and also flipped `mbpp_472` seed 43 in `stage1_only`/`cascade`, yielding **627/900 = 69.67%**). Both counts originate from the exact same cached completions.
 3. **Random-Block Control Comparison**:
    - Simulating a random gate blocking the identical fraction of handoffs per stratum yields an expected Pass@1 of **60.99%**.
    - Real `stage1_only` achieves **62.17%**, outperforming the random gate by **+1.18 pp** (95% task-level paired bootstrap CI: [+0.39 pp, +2.00 pp], paired permutation $p = 0.0045$).
-4. **C4: Organic Evaluation on Clean Handoffs ($N = 900$)**:
+4. **C4: Organic Evaluation on Clean Handoffs ($N = 900$) & Exploratory CV**:
    - On the 900 clean handoffs with single-run execution outcomes (526 positives, 374 negatives):
-   - AUROC: **0.5489** (95% task-level bootstrap CI: [0.4945, 0.5974]); AUPRC: **0.6600** (95% CI: [0.5912, 0.7278]).
-   - Confusion matrix at frozen threshold ($0.550419$): TP=480, TN=13, FP=361, FN=46. Precision = 0.5707, Recall = 0.9125, Clean false-block rate = 8.75%.
+   - AUROC: **0.5489** (95% task-level bootstrap CI: [0.4945, 0.5974]); AUPRC: **0.6600** (95% CI: [0.5912, 0.7278]). Under `experiment_workplan.md`, Gate 1 organic-error AUROC of 0.549 falls in the **0.50–0.65 negative-result band**. Gate 2 has **no numeric threshold** in `experiment_workplan.md` (an ungrounded `+5.0 pp` figure was removed).
+   - Confusion matrix at frozen threshold ($0.550419$): TP=480, TN=13, FP=361, FN=46. Precision = 0.5707, Recall = 0.9125, False-block rate on all clean = 6.56% (59/900) and on passing clean = 8.75% (46/526).
    - After dropping function-name-mismatch failures from negatives (leaving 751 trials, 225 negatives), AUROC is **0.5197** and AUPRC is **0.7304**.
+   - *Exploratory 5-Fold Task-Grouped CV (Fitted on the Live Test Set, `audit_c4_exploratory.py`)*: Strictly exploratory because it is fitted directly on the 300 live test tasks ($N=900$ clean handoffs): Source-Only Baseline pooled OOF AUROC = **0.5994** (95% CI `[0.5439, 0.6551]`, mean fold `0.6361 ± 0.0398`); 11 Features + Source pooled OOF AUROC = **0.7094** (95% CI `[0.6600, 0.7573]`, mean fold `0.7096 ± 0.0271`).
 5. **C6: Prevalence Sweep (5%, 20%, 50% Corrupted)**:
    - At 5% corruption: `stage1_only` +0.78 pp, `cascade` +0.89 pp vs `ungated` (58.56%).
    - At 20% corruption: `stage1_only` +1.33 pp, `cascade` +1.33 pp vs `ungated` (58.89%).
    - At 50% corruption: `stage1_only` +3.67 pp, `cascade` +4.00 pp vs `ungated` (58.33%).
+6. **Manifest & API Quota Audit**:
+   - `workstream_c/manifests/manifest_live_test.json` holds the exact 300 tasks evaluated in `live_results_main.csv` (`manifest_main_300.json` does not exist in the workspace or git history).
+   - Observed daily API quota on `gemini-3.5-flash-lite` is **~500 RPD per key** (~9,000 RPD across 18 keys; not 27,000 RPD).
 
 
 

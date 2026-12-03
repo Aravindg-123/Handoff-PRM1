@@ -14,8 +14,10 @@ Based on Google AI Studio's enforced quota parameters for `gemini-3.5-flash-lite
 - **Requests Per Minute (RPM)**: 15 RPM per project/model.
   - *Harness Setting*: We enforce **12 RPM per key** (leaving a 20% safety buffer to avoid transient 429 rate-limit spikes).
   - *Pool Throughput*: Across **3 distinct keys/accounts**, maximum aggregate throughput is **36 RPM** (~2,160 requests/hour).
-- **Requests Per Day (RPD)**: 1,500 RPD per project, resetting daily at **midnight Pacific Time (PT)**.
-  - Across 3 distinct keys/accounts: $3 \times 1,500 = \mathbf{4,500\text{ RPD total}}$.
+- **Requests Per Day (RPD)**: Observed free-tier cap is **~500 RPD per key** on `gemini-3.5-flash-lite` (resetting daily at **midnight Pacific Time (PT)**; earlier docs assumed 1,500 RPD).
+  - Across 3 keys: $3 \times \sim 500 = \mathbf{\sim 1,500\text{ RPD total}}$.
+  - Across 15 keys: $15 \times \sim 500 = \mathbf{\sim 7,500\text{ RPD total}}$.
+  - Across 18 keys: $18 \times \sim 500 = \mathbf{\sim 9,000\text{ RPD total}}$.
 - **Tokens Per Minute (TPM)**: 1,000,000 TPM per project (our average prompt length of ~650 tokens means TPM is never the binding constraint).
 
 ---
@@ -57,7 +59,7 @@ Because the harness implements persistent, prompt-level disk caching on `hash(mo
     - Initial Agent A handoffs hit local disk cache (300 calls saved per condition).
     - Repair retries (~130 calls for blind, ~100 calls for SHAP-hinted) + Agent B executions on repaired handoffs (~300 calls each).
     - *Warm-Cache Total*: **~750 to 900 calls**.
-- **Quota Impact**: Even under the conservative cold-cache scenario (~1,650 calls), C5 consumes only ~7.3% of the 22,500 daily requests available across our 15 active keys.
+- **Quota Impact**: Under the cold-cache estimate (~1,650 calls), C5 consumes ~22.0% of the ~7,500 daily requests across 15 active keys (or ~18.3% of ~9,000 daily requests across 18 keys).
 
 ### C6: Live Prevalence Sweep
 - **Matrix**: 3 prevalences (5%, 20%, 50%) across stream of clean and corrupted handoffs.
@@ -94,7 +96,7 @@ The entire Workstream C experimental campaign (C2 through C6) will cost **under 
 
 ## 5. Execution & Batching Proposal for User Approval
 
-Given that the total requirement is ~7,266 calls and our 3 keys provide 4,500 requests/day:
+Given the total requirement is ~7,266 calls and observed free-tier capacity is ~500 RPD per key (~1,500 RPD across 3 keys, ~9,000 RPD across 18 keys):
 
 1. **Option 1 (Full 300-Task Main Run across 2 Days)**:
    - **Day 1**: Run Tasks 1–150 ($\approx$ 3,600 calls, ~80% of daily quota).

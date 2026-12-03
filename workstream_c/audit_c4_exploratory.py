@@ -129,10 +129,10 @@ for src_name, src_key in [("HumanEval (N=252, 84 tasks)", "humaneval"), ("MBPP (
     print(f"{'OVERALL STAGE-1 SCORE':<26} {dir_prm:<5} {pt_prm:<15.4f} [{prm_l:.4f}, {prm_h:.4f}]          {pt_prm:<12.4f} {corr_prm:+.4f}", flush=True)
 
 # -----------------------------------------------------------------------------
-# Part 2: Task-Grouped 5-Fold Cross-Validated Logistic Regression
+# Part 2: Task-Grouped 5-Fold Cross-Validated Logistic Regression (+ Source-Only Baseline)
 # -----------------------------------------------------------------------------
 print("\n" + "=" * 80, flush=True)
-print("PART 2: TASK-GROUPED 5-FOLD CV LOGISTIC REGRESSION (11 FEATURES + SOURCE)", flush=True)
+print("PART 2: TASK-GROUPED 5-FOLD CV LOGISTIC REGRESSION (EXPLORATORY, FITTED ON LIVE TEST SET)", flush=True)
 print("=" * 80, flush=True)
 
 df_all = clean_s1.copy().reset_index(drop=True)
@@ -143,9 +143,36 @@ y_all = df_all["ungated_outcome"].values
 groups = df_all["task_id"].values
 
 gkf = GroupKFold(n_splits=5)
+
+# 2A: Source-only baseline
+oof_src = np.zeros(len(df_all))
+fold_aurocs_src = []
+print("\n[2A] Source-Only Baseline (Source Dummies Only):", flush=True)
+print(f"{'Fold':<8} {'Train Tasks':<14} {'Test Tasks':<14} {'Test Trials':<14} {'Fold AUROC'}", flush=True)
+print("-" * 62, flush=True)
+for fold, (train_idx, test_idx) in enumerate(gkf.split(source_dummies, y_all, groups)):
+    clf_s = LogisticRegression(penalty="l2", C=1.0, max_iter=1000, random_state=42)
+    clf_s.fit(source_dummies.iloc[train_idx], y_all[train_idx])
+    preds_s = clf_s.predict_proba(source_dummies.iloc[test_idx])[:, 1]
+    oof_src[test_idx] = preds_s
+    f_auc_s = fast_auc(y_all[test_idx], preds_s)
+    fold_aurocs_src.append(f_auc_s)
+    n_tr_tasks = len(np.unique(groups[train_idx]))
+    n_te_tasks = len(np.unique(groups[test_idx]))
+    print(f"Fold {fold+1:<3} {n_tr_tasks:<14} {n_te_tasks:<14} {len(test_idx):<14} {f_auc_s:.4f}", flush=True)
+
+df_all["oof_src_pred"] = oof_src
+pooled_src_auc = fast_auc(y_all, oof_src)
+_, src_oof_l, src_oof_h = task_level_bootstrap_auroc(df_all, "oof_src_pred", align_pos=False)
+print("-" * 62, flush=True)
+print(f"Source-Only Mean Fold AUROC:          {np.mean(fold_aurocs_src):.4f} +/- {np.std(fold_aurocs_src):.4f}", flush=True)
+print(f"Source-Only Pooled Out-of-Fold AUROC: {pooled_src_auc:.4f} [95% Task-Level Bootstrap CI: {src_oof_l:.4f}, {src_oof_h:.4f}]", flush=True)
+
+# 2B: Full 11 Features + Source
 oof_preds = np.zeros(len(df_all))
 fold_aurocs = []
 
+print("\n[2B] 11 Features + Source Logistic Regression (Exploratory, Fitted on Live Test Set):", flush=True)
 print(f"{'Fold':<8} {'Train Tasks':<14} {'Test Tasks':<14} {'Test Trials':<14} {'Fold AUROC'}", flush=True)
 print("-" * 62, flush=True)
 
@@ -178,8 +205,9 @@ pooled_auc = fast_auc(y_all, oof_preds)
 pt_oof, oof_l, oof_h = task_level_bootstrap_auroc(df_all, "oof_pred", align_pos=False)
 
 print("-" * 62, flush=True)
-print(f"Mean Fold AUROC:          {np.mean(fold_aurocs):.4f} +/- {np.std(fold_aurocs):.4f}", flush=True)
-print(f"Pooled Out-of-Fold AUROC: {pooled_auc:.4f} [95% Task-Level Bootstrap CI: {oof_l:.4f}, {oof_h:.4f}]", flush=True)
+print(f"11 Features + Source Mean Fold AUROC:          {np.mean(fold_aurocs):.4f} +/- {np.std(fold_aurocs):.4f}", flush=True)
+print(f"11 Features + Source Pooled Out-of-Fold AUROC: {pooled_auc:.4f} [95% Task-Level Bootstrap CI: {oof_l:.4f}, {oof_h:.4f}]", flush=True)
+print(f"Delta over Source-Only Baseline (Pooled OOF):  {pooled_auc - pooled_src_auc:+.4f}", flush=True)
 
 # -----------------------------------------------------------------------------
 # Part 3: Classifier AUROC after Removing Function-Name Mismatches in MBPP
