@@ -246,9 +246,45 @@ def plot_source_breakdown(df: pd.DataFrame, output_dir: Path):
     print(f"Saved: {output_dir / 'figure_source_breakdown.png'}")
 
 
+def plot_c5_hidden_problem(c5_df: pd.DataFrame, output_dir: Path):
+    """Figure 5: C5 Hidden-Problem Pass@1 across no_gate, blind_retry, and shap_hinted_retry (all & blocked)."""
+    conds = [c for c in ["no_gate", "blind_retry", "shap_hinted_retry"] if c in c5_df["condition"].unique()]
+    display = {"no_gate": "No Gate", "blind_retry": "Blind Retry", "shap_hinted_retry": "SHAP-Hinted Retry"}
+
+    all_means = [c5_df[c5_df["condition"] == c]["outcome"].mean() * 100 for c in conds]
+    blk_sub = c5_df[c5_df["initial_decision"] == "BLOCK"] if "initial_decision" in c5_df.columns else c5_df.iloc[0:0]
+    blk_means = [blk_sub[blk_sub["condition"] == c]["outcome"].mean() * 100 for c in conds] if len(blk_sub) > 0 else [0.0] * len(conds)
+
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    x = np.arange(len(conds))
+    width = 0.35
+
+    b1 = ax.bar(x - width/2, all_means, width, label=f"All Trials (N={len(c5_df)//3}/cond)", color="#1f77b4", alpha=0.85, edgecolor="black")
+    b2 = ax.bar(x + width/2, blk_means, width, label=f"Initially Blocked (N={len(blk_sub)//3}/cond)", color="#ff7f0e", alpha=0.85, edgecolor="black")
+
+    for bars in [b1, b2]:
+        for bar in bars:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width()/2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=9)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([display.get(c, c) for c in conds])
+    ax.set_ylabel("Downstream Pass@1 (%)")
+    ax.set_ylim(0, 100)
+    ax.set_title("C5 Hidden-Problem Setting: Pass@1 Across Retry Conditions")
+    ax.legend(loc="upper right")
+    plt.tight_layout()
+
+    fig.savefig(output_dir / "figure_c5_hidden_problem.png", dpi=300)
+    fig.savefig(output_dir / "figure_c5_hidden_problem.pdf")
+    plt.close(fig)
+    print(f"Saved: {output_dir / 'figure_c5_hidden_problem.png'}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate Figures for Workstream C")
     parser.add_argument("--csv", default=str(REPO_ROOT / "workstream_c" / "results" / "live_results_main.csv"), help="Results CSV")
+    parser.add_argument("--c5-csv", default=str(REPO_ROOT / "workstream_c" / "results" / "live_results_hidden_problem.csv"), help="C5 Results CSV")
     parser.add_argument("--output-dir", default=str(FIGURES_DIR), help="Output directory for plots")
     args = parser.parse_args()
 
@@ -267,6 +303,12 @@ def main():
     plot_clean_vs_corrupted(df, output_dir)
     plot_cost_latency_tradeoff(df, output_dir)
     plot_source_breakdown(df, output_dir)
+
+    c5_path = Path(args.c5_csv)
+    if c5_path.exists():
+        c5_df = pd.read_csv(c5_path)
+        plot_c5_hidden_problem(c5_df, output_dir)
+
     print("All figures successfully generated.")
 
 

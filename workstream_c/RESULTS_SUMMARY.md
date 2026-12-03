@@ -23,7 +23,7 @@ The evaluation adheres strictly to the frozen protocol:
 
 - **Gate 1 (Organic-Error Detection)**: **NEGATIVE-RESULT BAND (`0.50–0.65`)**. `experiment_workplan.md` specifies Gate 1 using AUROC on organic errors ($\ge 0.75$ to retain detection-gate framing; $0.50\text{--}0.65$ to switch to negative-result framing). On clean live handoffs ($N = 900$: 526 pass, 374 fail), Stage-1 PRM achieves AUROC = **0.5489** (`0.549`, 95% task bootstrap CI `[0.4945, 0.5974]`) and AUPRC = **0.6600** (95% CI `[0.5912, 0.7278]`). *(Workstream B's offline dev AUROC of $0.884 \pm 0.021$ measured synthetic corruption detection, not Gate 1 organic detection.)*
 - **Gate 2 (Live End-to-End Evidence)**: `experiment_workplan.md` specifies no numeric Pass@1 threshold (`+5.0 pp` removed because it has no source in `experiment_workplan.md` or Workstream B outputs). Gate 2 checks whether the gate helps on organic or realistic-prevalence arms versus injected corruptions only:
-  - *Combined paired live benchmark ($N = 1,800$)*: Stage-1 PRM yields **+3.83 pp** strict (62.17% vs 58.33%, $p = 0.0000$, 95% task CI `[+2.61, +5.11]`) and **+3.11 pp** aliased (68.67% vs 65.56%, $p = 0.0000$, 95% task CI `[+2.00, +4.28]`).
+  - *Combined paired live benchmark ($N = 1,800$)*: Stage-1 PRM yields **+3.83 pp** strict (62.17% vs 58.33%, $p = 0.0000$, 95% task CI `[+2.61, +5.11]`) and **+3.11 pp** aliased (68.67% vs 65.56%, $p = 0.0000$, 95% task CI `[+2.00, +4.28]`). Cascade yields **+4.00 pp** strict (62.33% vs 58.33%, $p = 0.0000$, 95% task CI `[+2.78, +5.33]`) and **+3.28 pp** aliased (`68.83%` vs `65.56%`).
   - *Corrupted handoffs ($N = 900$)*: Stage-1 PRM yields **+7.00 pp** strict (65.22% vs 58.22%) and **+6.22 pp** aliased (67.89% vs 61.67%, $p = 0.0000$).
   - *Clean organic handoffs ($N = 900$)*: Stage-1 PRM yields **+0.67 pp** strict (59.11% vs 58.44%) and **+0.00 pp** aliased (69.44% vs 69.44%, $p = 1.0000$), with a 6.56% (59/900) clean false-block rate.
 
@@ -33,7 +33,7 @@ The evaluation adheres strictly to the frozen protocol:
 |---|---|---|---|
 | **Gate 1 (Organic AUROC)** | `experiment_workplan.md` ($0.50\text{--}0.65$ negative-result band) | Stage-1 PRM on Clean Handoffs ($N=900$) | AUROC **0.5489** (`[0.4945, 0.5974]`), AUPRC **0.6600** (`[0.5912, 0.7278]`) |
 | **Gate 2 (Combined Paired Live)** | `experiment_workplan.md` (no numeric pp threshold) | Stage-1 PRM ($t = 0.5504$) | **+3.83 pp** strict (`62.17%` vs `58.33%`, `[+2.61, +5.11]`, $p = 0.0000$) / **+3.11 pp** aliased (`68.67%` vs `65.56%`) |
-| **Gate 2 (Cascade Combined)** | `experiment_workplan.md` (no numeric pp threshold) | Stage 1+2 Cascade | **+4.00 pp** strict (`62.33%` vs `58.33%`, `[+2.72, +5.28]`, $p = 0.0000$) / **+3.28 pp** aliased (`68.83%` vs `65.56%`) |
+| **Gate 2 (Cascade Combined)** | `experiment_workplan.md` (no numeric pp threshold) | Stage 1+2 Cascade | **+4.00 pp** strict (`62.33%` vs `58.33%`, `[+2.78, +5.33]`, $p = 0.0000$) / **+3.28 pp** aliased (`68.83%` vs `65.56%`) |
 | **Cascade vs. LLM Judge** | Efficiency comparison | Stage 1+2 Cascade vs. LLM Judge | Cascade **+4.00 pp** (`1,033.5` tokens/trial) vs. LLM Judge **+1.83 pp** (`1,144.1` tokens/trial) |
 | **Clean False-Block Rate** | `b03_threshold.py` ($\le 5.0\%$ on all clean dev OOF) | Stage-1 PRM on Clean Handoffs | **6.56%** (59 / 900 clean trials blocked; **8.75%**, 46 / 526 passing clean trials blocked) |
 | **Heuristics & Fallback Baselines** | Baseline comparison | `deterministic`, `always_fallback` | `deterministic`: **70.22%** strict (**+11.89 pp**) / **70.28%** aliased; `always_fallback`: **71.17%** strict (**+12.83 pp**) / **71.17%** aliased |
@@ -188,3 +188,35 @@ Fold AUROCs for Source-Only: `[0.6128, 0.6184, 0.7143, 0.6063, 0.6288]`. Fold AU
    - Agent A's sampling temperature was set to `0.7` across seeds 42, 43, and 44 to introduce realistic semantic plan variation across seeds.
 5. **Laptop Interruption & Recovery on Seed 42**:
    - A laptop restart interrupted Seed 42 at row 4,050. The process was verified clean (0 truncated rows, cache JSON intact), and safely resumed using fresh keys, reaching exactly 4,200 rows with 0 duplicate keys.
+
+---
+
+## 6. Workstream A Organic Dataset Scoring (`workstream_a_organic_report.md`)
+
+Evaluated `workstream_a_inputs/results/tables/organic_dataset_raw.csv` (122 handoffs, 41 tasks) with the Stage-1 pipeline (`Stage1Classifier`, 11 features) at `threshold_raw = 0.550419` and `0.330`:
+
+- **Set A (23 Tasks Not in `features_v2.csv`, $N=69$ rows, Clean Held-Out)**:
+  - `label_majority` (44 pos / 25 neg): AUROC = **0.8073** (`[0.6372, 0.9333]`), AUPRC = **0.8834** (`[0.7501, 0.9715]`); at `0.5504` CM = `43/20/5/1` (block rate **8.70%**); at `0.330` CM = `43/24/1/1` (block rate **2.90%**).
+  - `label_discard_policy` (44/24, $N=68$): AUROC = **0.8040** (`[0.6210, 0.9329]`), AUPRC = **0.8847** (`[0.7510, 0.9726]`).
+  - `label_robust_positive` (44/25, $N=69$): AUROC = **0.8073** (`[0.6372, 0.9333]`), AUPRC = **0.8834** (`[0.7501, 0.9715]`).
+- **Set B (All 41 Tasks, $N=122$ rows; Includes 18 Tasks Stage-1 RF Was Trained On)**:
+  - `label_majority` (95 pos / 27 neg): AUROC = **0.7583** (`[0.6078, 0.8790]`), AUPRC = **0.9196** (`[0.8439, 0.9725]`); at `0.5504` CM = `90/22/5/5` (block rate **8.20%**); at `0.330` CM = `92/26/1/3` (block rate **3.28%**).
+- **Exploratory Transfer (Refitted on 278 Live Clean Tasks Excluding 22 Shared Tasks $\rightarrow$ Tested on All 41 Organic Tasks)**:
+  - `source_only_baseline` (`label_majority`): AUROC = **0.5772** (`[0.4464, 0.7318]`), AUPRC = **0.8064**.
+  - `11feat_only` (`label_majority`): AUROC = **0.8320** (`[0.6772, 0.9417]`), AUPRC = **0.9391**.
+  - `11feat_plus_source` (`label_majority`): AUROC = **0.8004** (`[0.6557, 0.9146]`), AUPRC = **0.9369**.
+
+---
+
+## 7. C5 Hidden-Problem Full Evaluation (`c5_hidden_problem_report.md`)
+
+Evaluated `workstream_c/manifests/manifest_hidden_problem_100.json` (100 tasks: 70 `mbpp`, 28 `humaneval`, 1 `hand_easy`, 1 `hand_hard` $\times$ seeds 42, 43, 44 $\times$ 3 conditions = **900 rows** in `workstream_c/results/live_results_hidden_problem.csv`; separate from the 10-task pilot):
+
+| Condition | Pass@1 (Passes / 300) | 95% Task CI | Mean Retries | Mean Prompt / Compl Tokens | Mean Latency |
+|---|---|---|---|---|---|
+| **no_gate** | **60.00%** (180/300) | `[51.67%, 68.33%]` | 0.000 | 711.3 / 587.0 | 4,184.8 ms |
+| **blind_retry** | **59.00%** (177/300) | `[50.67%, 67.33%]` | 0.137 | 846.9 / 687.6 | 4,865.9 ms |
+| **shap_hinted_retry** | **56.33%** (169/300) | `[47.67%, 65.00%]` | 0.140 | 823.0 / 656.0 | 4,717.8 ms |
+
+- **Task-Level Paired Deltas**: `blind_retry` vs `no_gate` = **-1.00 pp** (`[-3.00, +0.67]`, $p = 0.4986$, $b=4, c=1$); `shap_hinted_retry` vs `no_gate` = **-3.67 pp** (`[-7.00, -1.00]`, $p = 0.0317$, $b=11, c=0$); `shap_hinted_retry` vs `blind_retry` = **-2.67 pp** (`[-5.33, -0.67]`, $p = 0.0313$, $b=8, c=0$).
+- **Blocked Handoffs (23 / 300 = 7.67%)**: `no_gate` = **69.57%** (16/23), `blind_retry` = **56.52%** (13/23), `shap_hinted_retry` = **21.74%** (5/23). Function-name mismatches among the 23 blocked handoffs: `no_gate` = **3** (13.04%), `blind_retry` = **6** (26.09%), `shap_hinted_retry` = **18** (78.26%). Initial triggering features: `function_name_preserved` (19), `sentence_count_ratio` (3), `length_ratio` (1).

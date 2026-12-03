@@ -215,6 +215,12 @@ This architecture ensures:
 6. **Manifest & API Quota Audit**:
    - `workstream_c/manifests/manifest_live_test.json` holds the exact 300 tasks evaluated in `live_results_main.csv` (`manifest_main_300.json` does not exist in the workspace or git history).
    - Observed daily API quota on `gemini-3.5-flash-lite` is **~500 RPD per key** (~9,000 RPD across 18 keys; not 27,000 RPD).
+7. **Workstream A Organic Dataset Evaluation (`workstream_c/results/workstream_a_organic_report.md`)**:
+   - Scored 122 rows (41 tasks) from `workstream_a_inputs/results/tables/organic_dataset_raw.csv` at frozen threshold `0.550419` and `0.330`: Set A (23 held-out tasks, $N=69$) yields `label_majority` AUROC **0.8073** (`[0.6372, 0.9333]`), AUPRC **0.8834** (`[0.7501, 0.9715]`), block rate 8.70% (`0.5504`) / 2.90% (`0.330`); Set B (all 41 tasks including 18 train tasks in `features_v2.csv`, $N=122$) yields `label_majority` AUROC **0.7583** (`[0.6078, 0.8790]`), AUPRC **0.9196** (`[0.8439, 0.9725]`).
+   - Exploratory transfer (refitted on 278 unshared live clean tasks $\rightarrow$ tested on 41 organic tasks): `source_only_baseline` = **0.5772**, `11feat_only` = **0.8320**, `11feat_plus_source` = **0.8004**.
+8. **C5 Hidden-Problem Full Evaluation (`workstream_c/results/c5_hidden_problem_report.md`)**:
+   - Ran `workstream_c/run_hidden_problem.py` on `manifest_hidden_problem_100.json` (100 tasks $\times$ 3 seeds $\times$ 3 conditions = 900 rows, kept separate from the 10-task pilot and pilot cache).
+   - Pass@1: `no_gate` **60.00%** (180/300), `blind_retry` **59.00%** (177/300, -1.00 pp, $p=0.4986$), `shap_hinted_retry` **56.33%** (169/300, -3.67 pp, $p=0.0317$). Blocked handoffs ($N=23$): `no_gate` 69.57%, `blind_retry` 56.52%, `shap_hinted_retry` 21.74%; function-name mismatches on blocked handoffs: 3, 6, and 18 respectively.
 
 
 

@@ -157,6 +157,26 @@ The spaCy model `en_core_web_sm` must be installed during setup.
 - The current feature set is structural and lightweight; it is not a complete
   semantic correctness model.
 
+## Workstream C (Live End-to-End Evaluation)
+
+All Workstream C live runners, manifests, results, figures, and verification scripts live under [`workstream_c/`](workstream_c/README.md):
+
+```powershell
+# Verify C2/C3 main run statistics (12,600 trials) and regenerate figures
+py -3.10 verify_live_stats.py --csv workstream_c/results/live_results_main.csv
+py -3.10 workstream_c/audit_hardcoding.py
+py -3.10 workstream_c/generate_figures.py
+
+# Run / resume C5 hidden-problem evaluation (100 tasks x 3 seeds x 3 conditions = 900 rows)
+py -3.10 workstream_c/run_hidden_problem.py --seeds 42 43 44 --output workstream_c/results/live_results_hidden_problem.csv
+py -3.10 workstream_c/analyze_hidden_problem.py
+
+# Score Workstream A organic dataset (requires workstream_a_inputs/ read-only input)
+py -3.10 workstream_c/evaluate_workstream_a_organic.py
+```
+
+See [`workstream_c/README.md`](workstream_c/README.md) and [`workstream_c/RESULTS_SUMMARY.md`](workstream_c/RESULTS_SUMMARY.md) for full details and reproduction commands.
+
 ## Security
 
 Keep `.env` local and do not commit it. If an API key is exposed, revoke or
