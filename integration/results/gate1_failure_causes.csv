@@ -1,0 +1,5 @@
+,trials,share_of_failures
+passed,526,
+not the handoff (fails with raw problem too),233,0.6229946524064172
+handoff-caused: wrong function name,105,0.2807486631016043
+handoff-caused: other (content),36,0.0962566844919786

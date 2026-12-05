@@ -1,0 +1,15 @@
+scope,target,n,positives_bad,auroc,lo,hi
+all clean,any failure (pre-registered Gate 1),900,374,0.5462602427766821,0.4942177642043848,0.596916662125915
+all clean,handoff-caused failure,900,141,0.5905820461787159,0.5349942354190618,0.6428495255187704
+all clean,"handoff-caused, excluding wrong-name",795,36,0.4992680427463036,0.37920267330320007,0.6087295245671679
+source=hand_easy,any failure (pre-registered Gate 1),12,3,0.9259259259259259,0.8,1.0
+source=hand_easy,handoff-caused failure,12,3,0.9259259259259259,0.8,1.0
+source=hand_hard,any failure (pre-registered Gate 1),9,6,0.3333333333333333,0.3333333333333333,0.3333333333333333
+source=hand_hard,handoff-caused failure,9,1,0.125,0.0,0.25
+source=hand_hard,"handoff-caused, excluding wrong-name",9,1,0.125,0.0,0.25
+source=humaneval,any failure (pre-registered Gate 1),252,44,0.6395869755244755,0.5184535282480488,0.7420889630861699
+source=humaneval,handoff-caused failure,252,22,0.6734189723320159,0.5050222159838124,0.7932150476678126
+source=humaneval,"handoff-caused, excluding wrong-name",242,12,0.519927536231884,0.2724118758997403,0.7188369605654763
+source=mbpp,any failure (pre-registered Gate 1),627,321,0.4560350619998778,0.3959112581296743,0.5179840497757854
+source=mbpp,handoff-caused failure,627,115,0.521390964673913,0.455977886739681,0.5857411798155121
+source=mbpp,"handoff-caused, excluding wrong-name",535,23,0.4683254076086957,0.34557465924815123,0.5871567531461027
