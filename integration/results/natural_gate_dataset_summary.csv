@@ -1,0 +1,2 @@
+tasks_collected,tasks_dropped_raw_fails,tasks_kept,handoffs,good,bad,bad_wrong_name,tasks_with_any_bad,handoff_fails_incl_dropped_tasks,bad_rate_95pct_upper,sources_kept,note
+97,2,95,380,380,0,0,0,1,0.007894736842105263,"{""hand_hard"": 43, ""hand_easy"": 28, ""humaneval"": 24}",collection stopped at 97 of 248 dev tasks by decision (near-zero failure rate); see integration/README.md

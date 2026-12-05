@@ -1,0 +1,7 @@
+{
+ "rule": "highest cutoff with clean-dev false-block rate <= 5% (block if score < cutoff)",
+ "cutoff": 100,
+ "dev_clean_false_block": 0.016129032258064516,
+ "dev_corrupted_detection": 0.8723404255319149,
+ "dev_rows": 483
+}

@@ -1,0 +1,7 @@
+set,target,scorer,n,positives_bad,auroc,lo,hi,median_latency_ms
+live clean,any failure,LLM judge (with_problem),900,374,0.5181828348345906,0.5067383746282974,0.53088691023992,948.8830000045709
+live clean,any failure,deployed PRM (recorded stage1_score),900,374,0.5462602427766821,0.4950530141974226,0.597589688852912,948.8830000045709
+live clean,handoff-caused,LLM judge (with_problem),900,141,0.5102832207365048,0.49346216231002754,0.5294563406270483,948.8830000045709
+live clean,handoff-caused,deployed PRM (recorded stage1_score),900,141,0.5905820461787159,0.5352238228239224,0.6449540333581724,948.8830000045709
+live clean,handoff-caused excl. wrong-name (content errors),LLM judge (with_problem),795,36,0.5275398916703264,0.48734893137136226,0.5806180330684471,948.8830000045709
+live clean,handoff-caused excl. wrong-name (content errors),deployed PRM (recorded stage1_score),795,36,0.4992680427463036,0.3829267263954236,0.6102230827254641,948.8830000045709

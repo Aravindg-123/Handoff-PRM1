@@ -148,7 +148,7 @@ class LLMAgentClient:
 
         for attempt in range(max_attempts):
             key_idx, api_key = self.key_pool.wait_and_acquire()
-            client = genai.Client(api_key=api_key)
+            client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=120_000))  # ms; a stalled request must not hang the run
             t0 = time.perf_counter()
             try:
                 resp = client.models.generate_content(
