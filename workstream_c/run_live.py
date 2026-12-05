@@ -145,6 +145,7 @@ def run_experiment(
     model_b: str = DEFAULT_MODEL_B,
     model_judge: str = DEFAULT_MODEL_JUDGE,
     temp_a: float = DEFAULT_TEMP_A,
+    agent_a_gets_entry_point: bool = False,
     temp_b: float = DEFAULT_TEMP_B,
     temp_judge: float = DEFAULT_TEMP_JUDGE,
     threshold: float = HEADLINE_THRESHOLD_RAW,
@@ -201,8 +202,13 @@ def run_experiment(
                 continue
 
             # Step A: Generate or fetch Agent A's baseline clean handoff
+            # Optional fix for the entry-point design gap: tell Agent A the required function name.
+            a_problem = problem
+            if agent_a_gets_entry_point:
+                a_problem = (f"{problem}\n\nThe solution must define a function named "
+                             f"`{entry_point}` (keep this exact name in your handoff).")
             a_res = client.plan_agent_a(
-                problem=problem,
+                problem=a_problem,
                 model=model_a,
                 temperature=temp_a,
                 seed=seed,
@@ -278,6 +284,8 @@ def main():
     parser.add_argument("--temp-a", type=float, default=DEFAULT_TEMP_A, help="Agent A temperature")
     parser.add_argument("--temp-b", type=float, default=DEFAULT_TEMP_B, help="Agent B temperature")
     parser.add_argument("--temp-judge", type=float, default=DEFAULT_TEMP_JUDGE, help="Judge temperature")
+    parser.add_argument("--agent-a-gets-entry-point", action="store_true",
+                        help="Give Agent A the required function name (entry-point gap ablation)")
     parser.add_argument("--threshold", type=float, default=HEADLINE_THRESHOLD_RAW, help="Stage 1 threshold")
 
     args = parser.parse_args()
@@ -314,6 +322,7 @@ def main():
         temp_b=args.temp_b,
         temp_judge=args.temp_judge,
         threshold=args.threshold,
+        agent_a_gets_entry_point=args.agent_a_gets_entry_point,
     )
 
 

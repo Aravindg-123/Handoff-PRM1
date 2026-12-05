@@ -44,7 +44,7 @@ FEATURE_COLS_11 = [
     "function_name_preserved",
 ]
 
-ORGANIC_RAW_CSV = REPO_ROOT / "workstream_a_inputs" / "results" / "tables" / "organic_dataset_raw.csv"
+ORGANIC_RAW_CSV = REPO_ROOT / "workstream_a" / "results" / "organic_dataset_raw.csv"
 FEATURES_V2_CSV = REPO_ROOT / "features_v2.csv"
 FROZEN_THRESH_JSON = REPO_ROOT / "results" / "frozen_threshold.json"
 LIVE_MAIN_CSV = REPO_ROOT / "workstream_c" / "results" / "live_results_main.csv"

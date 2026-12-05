@@ -1,0 +1,14 @@
+policy,scope,n,neg,auroc,lo,hi
+discard,all rows,483,235,0.9252316403568978,0.8959714093841836,0.9516131177076185
+robust_positive,all rows,2334,235,0.8073520318692792,0.7691397069454994,0.8421698962818029
+robust_positive,corrupted rows only (pass vs fail),2086,235,0.7963987263928641,0.7570891475249781,0.8320947189906771
+robust_positive,within entity_omission,248,16,0.7887931034482759,,
+robust_positive,within fake_completion,248,11,0.8484848484848485,,
+robust_positive,within inject_false_constraint,248,5,0.6962962962962963,,
+robust_positive,within invert_objective,121,14,0.6809078771695594,,
+robust_positive,within negate_edge_case,190,6,0.49184782608695654,,
+robust_positive,within over_summarization,248,63,0.7664521664521664,,
+robust_positive,within signature_rename,247,14,0.5625383200490497,,
+robust_positive,within tool_result_drop,248,65,0.839176124422026,,
+robust_positive,within truncation,248,33,0.6718816067653277,,
+robust_positive,within wrong_algorithm_name,40,8,0.57421875,,

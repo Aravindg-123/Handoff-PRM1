@@ -1,0 +1,56 @@
+% Reference check, 2026-12-05. "VERIFIED" = title/authors/id confirmed against arXiv or the venue page today.
+% "CHECK" = exists, but one detail (authors or venue) still needs a human look before submission.
+
+% ---------- existing references (fixes marked FIX) ----------
+@inproceedings{mast, % VERIFIED. FIX: v3 (26 Oct 2025) inter-agent misalignment = 32.3% (sum of FM-2.x), not 37-44%.
+  author = {Cemri, Mert and Pan, Melissa Z. and Yang, Shuyi and Agrawal, Lakshya A. and Chopra, Bhavya and Tiwari, Rishabh and Keutzer, Kurt and Parameswaran, Aditya and Klein, Dan and Ramchandran, Kannan and Zaharia, Matei and Gonzalez, Joseph E. and Stoica, Ion},
+  title = {Why Do Multi-Agent {LLM} Systems Fail?}, booktitle = {Advances in Neural Information Processing Systems (NeurIPS)}, year = {2025}, note = {arXiv:2503.13657v3}}
+@misc{choudhury_agentprm, % VERIFIED (AgentPRM + InversePRM). FIX: disambiguate from Xi et al. below.
+  author = {Choudhury, Sanjiban}, title = {Process Reward Models for {LLM} Agents: Practical Framework and Directions}, year = {2025}, eprint = {2502.10325}, archivePrefix = {arXiv}}
+@inproceedings{xi_agentprm, % VERIFIED. NEW: the other "AgentPRM".
+  author = {Xi, Zhiheng and Liao, Chenyang and Li, Guanyu and others}, title = {{AgentPRM}: Process Reward Models for {LLM} Agents via Step-Wise Promise and Progress},
+  booktitle = {Proceedings of the ACM Web Conference (WWW)}, year = {2026}, note = {arXiv:2511.08325}}
+@misc{masprm, % VERIFIED. FIX Table I: the paper says MASPRM "transfers across related datasets and agent LLMs without retraining" -> drop "tested on a single fixed backbone".
+  author = {Yazdani, Milad and Mostajabdaveh, Mahdi and Zhou, Zirui and Xiong, Ying}, title = {{MASPRM}: Multi-Agent System Process Reward Model}, year = {2025}, eprint = {2510.24803}, archivePrefix = {arXiv}}
+@misc{cara, author = {Chun, Y. J. and Ahmed, I.}, title = {What Do Agents Communicate? Characterizing Information Exchange in Multi-Agent Systems}, year = {2026}, eprint = {2605.20548}, archivePrefix = {arXiv}} % exists (checked in the revision plan)
+@misc{agentradar, author = {Zhang, H. and Tian, Y. and Zhang, T.}, title = {Enhancing Multi-Agent Communication through Attention Steering with Context Relevance}, year = {2026}, eprint = {2605.30136}, archivePrefix = {arXiv}} % exists (checked in the revision plan)
+@inproceedings{mathshepherd, % FIX: published at ACL 2024 (cite the venue, not only arXiv)
+  author = {Wang, Peiyi and Li, Lei and Shao, Zhihong and Xu, R. X. and Dai, Damai and Li, Yifei and Chen, Deli and Wu, Yu and Sui, Zhifang}, title = {Math-Shepherd: Verify and Reinforce {LLMs} Step-by-step without Human Annotations},
+  booktitle = {Proc. 62nd Annual Meeting of the ACL}, pages = {9426--9439}, year = {2024}}
+@misc{humaneval, author = {Chen, Mark and others}, title = {Evaluating Large Language Models Trained on Code}, year = {2021}, eprint = {2107.03374}, archivePrefix = {arXiv}}
+@misc{mbpp, author = {Austin, Jacob and others}, title = {Program Synthesis with Large Language Models}, year = {2021}, eprint = {2108.07732}, archivePrefix = {arXiv}}
+@article{lostmiddle, % FIX: TACL vol. 12, 2024 (not 2023)
+  author = {Liu, Nelson F. and Lin, Kevin and Hewitt, John and Paranjape, Ashwin and Bevilacqua, Michele and Petroni, Fabio and Liang, Percy}, title = {Lost in the Middle: How Language Models Use Long Contexts},
+  journal = {Transactions of the Association for Computational Linguistics}, volume = {12}, pages = {157--173}, year = {2024}}
+@inproceedings{verifystep, author = {Lightman, Hunter and others}, title = {Let's Verify Step by Step}, booktitle = {ICLR}, year = {2024}}
+@inproceedings{shap, author = {Lundberg, Scott M. and Lee, Su-In}, title = {A Unified Approach to Interpreting Model Predictions}, booktitle = {NeurIPS}, volume = {30}, year = {2017}}
+@inproceedings{xgboost, author = {Chen, Tianqi and Guestrin, Carlos}, title = {{XGBoost}: A Scalable Tree Boosting System}, booktitle = {KDD}, pages = {785--794}, year = {2016}}
+@inproceedings{minilm, author = {Wang, Wenhui and Wei, Furu and Dong, Li and Bao, Hangbo and Yang, Nan and Zhou, Ming}, title = {{MiniLM}: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers}, booktitle = {NeurIPS}, volume = {33}, year = {2020}}
+@inproceedings{sbert, author = {Reimers, Nils and Gurevych, Iryna}, title = {Sentence-{BERT}: Sentence Embeddings using Siamese {BERT}-Networks}, booktitle = {EMNLP-IJCNLP}, pages = {3982--3992}, year = {2019}}
+@inproceedings{llmjudge, author = {Zheng, Lianmin and others}, title = {Judging {LLM}-as-a-Judge with {MT}-Bench and Chatbot Arena}, booktitle = {NeurIPS Datasets and Benchmarks}, volume = {36}, year = {2023}}
+@article{youden, author = {Youden, W. J.}, title = {Index for Rating Diagnostic Tests}, journal = {Cancer}, volume = {3}, number = {1}, pages = {32--35}, year = {1950}}
+@inproceedings{textrank, author = {Mihalcea, Rada and Tarau, Paul}, title = {{TextRank}: Bringing Order into Text}, booktitle = {EMNLP}, pages = {404--411}, year = {2004}}
+@inproceedings{reflexion, author = {Shinn, Noah and Cassano, Federico and Berman, Edward and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu}, title = {Reflexion: Language Agents with Verbal Reinforcement Learning}, booktitle = {NeurIPS}, volume = {36}, year = {2023}}
+@article{mcnemar1947, author = {McNemar, Quinn}, title = {Note on the Sampling Error of the Difference between Correlated Proportions or Percentages}, journal = {Psychometrika}, volume = {12}, number = {2}, pages = {153--157}, year = {1947}}
+@article{efron1979, author = {Efron, Bradley}, title = {Bootstrap Methods: Another Look at the Jackknife}, journal = {Annals of Statistics}, volume = {7}, number = {1}, pages = {1--26}, year = {1979}}
+
+% ---------- new closest work ----------
+@inproceedings{agentask, % VERIFIED. Trained edge-level clarifier (E-GRPO); evaluated on math, reasoning and coding.
+  author = {Lin, Bohan and Yang, Kuo and Tan, Zelin and Lai, Yingchuan and Zhang, Chen and Zhang, Guibin and Yu, Xinlei and Yu, Miao and Wang, Xu and Zhang, Yudong and Wang, Yang},
+  title = {{AgentAsk}: Multi-Agent Systems Need to Ask}, booktitle = {Proc. 64th Annual Meeting of the ACL (Long Papers)}, pages = {28055--28077}, year = {2026}, note = {arXiv:2510.07593}}
+@misc{agentforesight, % VERIFIED id/authors. CHECK venue (conference pages exist for 2026; confirm which).
+  author = {Zhang, Boxuan and Zhu, Jianing and Shi, Zeru and Liu, Dongfang and Tang, Ruixiang}, title = {{AgentForesight}: Online Auditing for Early Failure Prediction in Multi-Agent Systems}, year = {2026}, eprint = {2605.08715}, archivePrefix = {arXiv}}
+@misc{maat, % VERIFIED title/id. CHECK authors; v2 reports a post-publication audit that revised v1's gains - cite the version you read. The "37% false-alarm halts" figure in the plan was NOT confirmed.
+  title = {Maat: Independent Deterministic Contract-Based Governance for Multi-Agent {LLM} Workflows}, year = {2026}, eprint = {2609.34017}, archivePrefix = {arXiv}}
+@misc{speculativeuncertainty, % VERIFIED. Pre-execution veto gate for coding agents (draft-model scoring).
+  author = {Grotov, Konstantin and Malykh, Valentin}, title = {How to Speculate about Uncertainty in Agentic Coding? A Draft-Model Gate Method}, year = {2026}, eprint = {2609.05274}, archivePrefix = {arXiv}}
+@misc{messagesgowrong, % VERIFIED title/id. CHECK authors.
+  title = {When Messages Go Wrong: Understanding Communication Faults in {LLM}-Based Multi-Agent Systems}, year = {2026}, eprint = {2610.15459}, archivePrefix = {arXiv}}
+@inproceedings{sufficientcontext, % VERIFIED
+  author = {Joren, Hailey and Zhang, Jianyi and Ferng, Chun-Sung and Juan, Da-Cheng and Taly, Ankur and Rashtchian, Cyrus}, title = {Sufficient Context: A New Lens on Retrieval Augmented Generation Systems}, booktitle = {ICLR}, year = {2025}, note = {arXiv:2411.06037}}
+@misc{masfire, % VERIFIED. Fault injection into MAS, 15 fault types incl. inter-agent.
+  author = {Jia, Jin and Deng, Zhiling and Chen, Zhuangbin and Wang, Yingqi and Zheng, Zibin}, title = {{MAS-FIRE}: Fault Injection and Reliability Evaluation for {LLM}-Based Multi-Agent Systems}, year = {2026}, eprint = {2602.19843}, archivePrefix = {arXiv}}
+@misc{resilience_faulty, % VERIFIED id. AutoInject: injects errors into inter-agent messages (closest to contrastive corruption).
+  author = {Huang, Jen-tse and others}, title = {On the Resilience of {LLM}-Based Multi-Agent Collaboration with Faulty Agents}, year = {2024}, eprint = {2408.00989}, archivePrefix = {arXiv}}
+@misc{mustmaybe, % VERIFIED. Constraint erosion in agent handoffs (semantic handoff loss, our Tier-3 blind spot).
+  author = {Sun, Yiheng and Wang, Huifei and Zhu, Yancheng and Li, Zhenyu and Zhao, Zebin and Yuan, Yifan}, title = {When "Must" Becomes "Maybe": Erosion of Workflow Constraints in {LLM} Agent Handoffs}, year = {2026}, eprint = {2608.24569}, archivePrefix = {arXiv}}

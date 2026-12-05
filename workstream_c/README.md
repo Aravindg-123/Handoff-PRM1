@@ -33,7 +33,7 @@ py -3.10 workstream_c/generate_figures.py
 ```
 
 ### 4. C4 Workstream A Organic Scoring & Exploratory Transfer (Offline, 0 API Calls)
-Requires Workstream A's `organic_dataset_raw.csv` at `workstream_a_inputs/results/tables/organic_dataset_raw.csv`:
+Requires Workstream A's `organic_dataset_raw.csv` at `workstream_a/results/organic_dataset_raw.csv`:
 ```powershell
 py -3.10 workstream_c/evaluate_workstream_a_organic.py
 ```

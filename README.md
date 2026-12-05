@@ -171,7 +171,7 @@ py -3.10 workstream_c/generate_figures.py
 py -3.10 workstream_c/run_hidden_problem.py --seeds 42 43 44 --output workstream_c/results/live_results_hidden_problem.csv
 py -3.10 workstream_c/analyze_hidden_problem.py
 
-# Score Workstream A organic dataset (requires workstream_a_inputs/ read-only input)
+# Score Workstream A organic dataset (input: workstream_a/results/organic_dataset_raw.csv)
 py -3.10 workstream_c/evaluate_workstream_a_organic.py
 ```
 
