@@ -107,9 +107,11 @@ class KeyPool:
         with self.lock:
             if not self.active_indices:
                 raise QuotaExhaustedError("All API keys have exhausted their daily quota.")
-            idx = self.active_indices[self.current_idx % len(self.active_indices)]
+            # Spread calls over all active keys: take the least-recently-used one, so with k keys
+            # the per-key RPM wait rarely applies (k x throughput). Quota rotation is unchanged.
+            idx = min(self.active_indices, key=lambda i: self.last_call_times[i])
             key = self.keys[idx]
-            
+
             elapsed = time.monotonic() - self.last_call_times[idx]
             sleep_needed = self.min_interval - elapsed
             

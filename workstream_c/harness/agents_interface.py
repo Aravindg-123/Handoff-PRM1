@@ -139,7 +139,7 @@ class LLMAgentClient:
             return data
 
         # Live API call with key rotation
-        max_attempts = 10
+        max_attempts = 30
         gen_config = types.GenerateContentConfig(
             temperature=temperature,
             max_output_tokens=max_output_tokens,
@@ -170,6 +170,7 @@ class LLMAgentClient:
                     "total_tokens": (p_tokens or 0) + (c_tokens or 0),
                     "from_cache": False,
                 }
+                getattr(self, "_strikes", {}).pop(key_idx, None)
                 self._save_cache_entry(cache_k, data)
                 return data
 
@@ -177,8 +178,18 @@ class LLMAgentClient:
                 status_code = getattr(err, "code", None)
                 err_msg = str(err)
                 if status_code == 429 or "RESOURCE_EXHAUSTED" in err_msg or "PerDay" in err_msg:
-                    logger.warning(f"Key #{key_idx + 1} hit quota error: {err_msg[:120]}")
-                    self.key_pool.rotate_on_quota(key_idx, reason=f"HTTP 429: {err_msg[:80]}")
+                    # A bare 429 is usually the per-minute limit: back off and retry. Retire the key only
+                    # when the error names the daily quota or the key keeps failing.
+                    strikes = self._strikes = getattr(self, "_strikes", {})
+                    strikes[key_idx] = strikes.get(key_idx, 0) + 1
+                    daily = "PerDay" in err_msg or "per day" in err_msg.lower()
+                    if daily or strikes[key_idx] >= 8:
+                        logger.warning(f"Key #{key_idx + 1} retired after quota errors: {err_msg[:120]}")
+                        self.key_pool.rotate_on_quota(key_idx, reason=f"HTTP 429: {err_msg[:80]}")
+                    else:
+                        wait_time = min(60, 5 * 2 ** min(attempt, 4))
+                        logger.warning(f"Key #{key_idx + 1} rate-limited (strike {strikes[key_idx]}); retrying in {wait_time}s")
+                        time.sleep(wait_time)
                     continue
                 else:
                     # Other client error (e.g. invalid arg)

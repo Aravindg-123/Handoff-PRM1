@@ -149,6 +149,7 @@ def run_experiment(
     temp_b: float = DEFAULT_TEMP_B,
     temp_judge: float = DEFAULT_TEMP_JUDGE,
     threshold: float = HEADLINE_THRESHOLD_RAW,
+    shard: Optional[str] = None,
 ):
     """Executes the paired live evaluation across tasks, seeds, conditions, and arms."""
     logger.info("Initializing Workstream C Live Evaluation Pipeline...")
@@ -158,6 +159,11 @@ def run_experiment(
     # 1. Load held-out tasks from manifest with zero-leakage assertion
     tasks = load_live_test_tasks(limit=limit, source_filter=source_filter)
     logger.info(f"Loaded {len(tasks)} verified held-out tasks for evaluation.")
+    if shard:
+        # Run disjoint task subsets in parallel processes, each with its own key slice, output and cache.
+        k, n = (int(x) for x in shard.split("/"))
+        tasks = tasks[k::n]
+        logger.info(f"Shard {k}/{n}: {len(tasks)} tasks.")
 
     # 2. Initialize classifier, key pool, and client
     from workstream_c.harness.feature_pipeline import Stage1Classifier
@@ -286,6 +292,8 @@ def main():
     parser.add_argument("--temp-judge", type=float, default=DEFAULT_TEMP_JUDGE, help="Judge temperature")
     parser.add_argument("--agent-a-gets-entry-point", action="store_true",
                         help="Give Agent A the required function name (entry-point gap ablation)")
+    parser.add_argument("--shard", type=str, default=None,
+                        help="k/n: run every n-th task starting at k (after --limit); for parallel per-key processes")
     parser.add_argument("--threshold", type=float, default=HEADLINE_THRESHOLD_RAW, help="Stage 1 threshold")
 
     args = parser.parse_args()
@@ -323,6 +331,7 @@ def main():
         temp_judge=args.temp_judge,
         threshold=args.threshold,
         agent_a_gets_entry_point=args.agent_a_gets_entry_point,
+        shard=args.shard,
     )
 
 

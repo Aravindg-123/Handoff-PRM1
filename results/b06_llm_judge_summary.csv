@@ -1,0 +1,4 @@
+model,prompt,n,auroc,lo,hi,median_latency_ms,mean_latency_ms
+gemini-3.5-flash-lite,generic,483,0.8935,0.8618,0.9224,1294.0148,1592.2275
+gemini-3.5-flash-lite,targeted,483,0.815,0.7831,0.8454,2632.9466,41428.9218
+gemini-3.5-flash-lite,with_problem,483,0.9339,0.9104,0.9549,3396.3555,3212.8022
