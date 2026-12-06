@@ -1,0 +1,7 @@
+task_id,source,kind,handoffs_failed,error,temperature,seed
+task_061,hand_hard,dropped (raw problem fails),1,Assertion Failure: AssertionError: ,,
+task_064,hand_easy,dropped (raw problem fails),0,Assertion Failure: AssertionError: ,,
+mbpp_002,mbpp,bad handoff,1,Assertion Failure: NameError: name 'set2' is not defined,0.7,43.0
+mbpp_014,mbpp,dropped (raw problem fails),0,Assertion Failure: TypeError: find_Volume() takes 2 positional arguments but 3 were given,,
+mbpp_057,mbpp,dropped (raw problem fails),4,Assertion Failure: AssertionError: ,,
+mbpp_067,mbpp,bad handoff,1,Assertion Failure: AssertionError: ,0.7,42.0

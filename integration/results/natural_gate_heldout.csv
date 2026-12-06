@@ -1,0 +1,25 @@
+set,target,model,n,positives_bad,auroc,lo,hi
+"live main, 900 clean",any failure,(a) synthetic only,900,374,0.5609280006506577,0.5066081684003719,0.6145877754431749
+"live main, 900 clean",any failure,(b) natural only,900,374,0.6572151847258088,0.6090038687628161,0.7031723781408441
+"live main, 900 clean",any failure,(c) synthetic + natural,900,374,0.604760984933206,0.5501178254441286,0.6574146922293742
+"live main, 900 clean",any failure,deployed gate (recorded stage1_score),900,374,0.5462602427766821,0.4950530141974226,0.597589688852912
+"live main, 900 clean",handoff-caused,(a) synthetic only,900,141,0.5769536250572328,0.5191393397065468,0.6334709414754217
+"live main, 900 clean",handoff-caused,(b) natural only,900,141,0.550603163924163,0.48884148965583857,0.6144044121029448
+"live main, 900 clean",handoff-caused,(c) synthetic + natural,900,141,0.610265466879713,0.5560074200049103,0.6632887476133977
+"live main, 900 clean",handoff-caused,deployed gate (recorded stage1_score),900,141,0.5905820461787159,0.5352238228239224,0.6449540333581724
+"live main, 900 clean",handoff-caused excl. wrong-name (content errors),(a) synthetic only,795,36,0.5317669448104231,0.41629376421126396,0.6536182470509831
+"live main, 900 clean",handoff-caused excl. wrong-name (content errors),(b) natural only,795,36,0.5374030156638853,0.4067923947586644,0.6634118461153248
+"live main, 900 clean",handoff-caused excl. wrong-name (content errors),(c) synthetic + natural,795,36,0.5428926950666081,0.4280718546830323,0.6548493414439172
+"live main, 900 clean",handoff-caused excl. wrong-name (content errors),deployed gate (recorded stage1_score),795,36,0.4992680427463036,0.3829267263954236,0.6102230827254641
+"entry-point s42, 100 clean",any failure,(a) synthetic only,100,15,0.45803921568627454,0.29486111111111113,0.6169635482384986
+"entry-point s42, 100 clean",any failure,(b) natural only,100,15,0.7564705882352941,0.6206724137931035,0.8835227272727273
+"entry-point s42, 100 clean",any failure,(c) synthetic + natural,100,15,0.5552941176470588,0.3735021354364027,0.7317800877245687
+"entry-point s42, 100 clean",any failure,deployed gate (recorded stage1_score),100,15,0.5349019607843137,0.36753428862803866,0.6885440258084603
+"entry-point s42, 100 clean",handoff-caused,(a) synthetic only,100,3,0.570446735395189,0.14285714285714285,1.0
+"entry-point s42, 100 clean",handoff-caused,(b) natural only,100,3,0.38144329896907214,0.3375631313131313,0.422680412371134
+"entry-point s42, 100 clean",handoff-caused,(c) synthetic + natural,100,3,0.5979381443298969,0.15151515151515152,1.0
+"entry-point s42, 100 clean",handoff-caused,deployed gate (recorded stage1_score),100,3,0.7216494845360825,0.30303030303030304,1.0
+"entry-point s42, 100 clean",handoff-caused excl. wrong-name (content errors),(a) synthetic only,100,3,0.570446735395189,0.14285714285714285,1.0
+"entry-point s42, 100 clean",handoff-caused excl. wrong-name (content errors),(b) natural only,100,3,0.38144329896907214,0.3375631313131313,0.422680412371134
+"entry-point s42, 100 clean",handoff-caused excl. wrong-name (content errors),(c) synthetic + natural,100,3,0.5979381443298969,0.15151515151515152,1.0
+"entry-point s42, 100 clean",handoff-caused excl. wrong-name (content errors),deployed gate (recorded stage1_score),100,3,0.7216494845360825,0.30303030303030304,1.0

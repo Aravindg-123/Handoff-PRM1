@@ -147,7 +147,7 @@ def build_features():
                 handoff_fails_incl_dropped_tasks=int(sum(1 - h["b_outcome"] for r in recs for h in r["handoffs"])),
                 bad_rate_95pct_upper=(3 / len(d)) if (d.label == 0).sum() == 0 else None,  # rule of three when 0 bad
                 sources_kept=json.dumps(d.drop_duplicates("task_id").source.value_counts().to_dict()),
-                note=f"{len(recs)} of 248 dev tasks collected; first 97 in task-list order, the rest interleaved by source")
+                note=f"{len(recs)} of 248 dev tasks collected (stopped at 136 by decision); first 97 in task-list order, the rest interleaved by source")
     (ROOT / "integration/results").mkdir(parents=True, exist_ok=True)
     pd.DataFrame([summ]).to_csv(ROOT / "integration/results/natural_gate_dataset_summary.csv", index=False)
     print(json.dumps(summ, indent=1))

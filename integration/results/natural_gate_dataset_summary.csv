@@ -1,2 +1,2 @@
 tasks_collected,tasks_dropped_raw_fails,tasks_kept,handoffs,good,bad,bad_wrong_name,tasks_with_any_bad,handoff_fails_incl_dropped_tasks,bad_rate_95pct_upper,sources_kept,note
-97,2,95,380,380,0,0,0,1,0.007894736842105263,"{""hand_hard"": 43, ""hand_easy"": 28, ""humaneval"": 24}",collection stopped at 97 of 248 dev tasks by decision (near-zero failure rate); see integration/README.md
+136,4,132,528,526,2,0,2,7,,"{""hand_hard"": 43, ""humaneval"": 41, ""hand_easy"": 32, ""mbpp"": 16}","136 of 248 dev tasks collected (stopped at 136 by decision); first 97 in task-list order, the rest interleaved by source"

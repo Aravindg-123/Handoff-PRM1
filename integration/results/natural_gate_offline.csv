@@ -1,0 +1,4 @@
+model,eval_rows,n,n_bad,weak_estimate_lt60_bad,auroc,lo,hi
+(a) synthetic only [not OOF: trained on synthetic only],natural,528,2,True,0.7214828897338403,0.5939278937381404,0.8387096774193549
+(b) natural only [5-fold task OOF],natural,528,2,True,0.4938212927756654,0.2893738140417457,0.7168375408546834
+(c) synthetic + natural [5-fold task OOF],natural,528,2,True,0.45627376425855515,0.11005692599620494,0.8083491461100569

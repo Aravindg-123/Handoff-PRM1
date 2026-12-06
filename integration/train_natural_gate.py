@@ -78,23 +78,33 @@ def main():
 
     # ---------------- offline OOF on natural rows ----------------
     off = []
-    s_b = np.mean([oof_scores(nat, FEAT_11, make_rf, seed=s) for s in range(5)], axis=0)
     both = pd.concat([syn, nat], ignore_index=True)
-    s_c = np.mean([oof_scores(both, FEAT_11, make_rf, seed=s) for s in range(5)], axis=0)[len(syn):]
     m_a = make_rf().fit(syn[FEAT_11], syn.label)
     s_a = m_a.predict_proba(nat[FEAT_11])[:, 1]  # (a) never saw natural rows: plain out-of-sample
-    for name, s in [("(a) synthetic only [not OOF: trained on synthetic only]", s_a),
-                    ("(b) natural only [5-fold task OOF]", s_b), ("(c) synthetic + natural [5-fold task OOF]", s_c)]:
-        pt, lo, hi = ci(nat, s)
-        off.append(dict(model=name, eval_rows="natural", n=len(nat), n_bad=n_bad, auroc=pt, lo=lo, hi=hi,
-                        weak_estimate_lt60_bad=weak))
+    cands = [("(a) synthetic only [not OOF: trained on synthetic only]", lambda: s_a),
+             ("(b) natural only [5-fold task OOF]",
+              lambda: np.mean([oof_scores(nat, FEAT_11, make_rf, seed=s) for s in range(5)], axis=0)),
+             ("(c) synthetic + natural [5-fold task OOF]",
+              lambda: np.mean([oof_scores(both, FEAT_11, make_rf, seed=s) for s in range(5)], axis=0)[len(syn):])]
+    for name, get in cands:
+        base = dict(model=name, eval_rows="natural", n=len(nat), n_bad=n_bad, weak_estimate_lt60_bad=weak)
+        if nat.label.nunique() < 2:  # AUROC is undefined when the natural rows hold one class
+            off.append(dict(base, note=f"natural rows hold one class ({n_bad} bad); AUROC undefined")); continue
+        try:
+            pt, lo, hi = ci(nat, get())
+            off.append(dict(base, auroc=pt, lo=lo, hi=hi))
+        except Exception as e:  # e.g. a training fold with no bad rows when bad labels are very few
+            off.append(dict(base, note=f"not computable: {type(e).__name__}: {str(e)[:100]}"))
     off = pd.DataFrame(off); off.to_csv(RES / "natural_gate_offline.csv", index=False)
     print(off.round(3).to_string())
 
     # ---------------- held-out live test ----------------
-    models = {"(a) synthetic only": m_a,
-              "(b) natural only": make_rf().fit(nat[FEAT_11], nat.label),
-              "(c) synthetic + natural": make_rf().fit(both[FEAT_11], both.label)}
+    models = {"(a) synthetic only": m_a}
+    if nat.label.nunique() == 2:  # a forest trained on one class cannot rank
+        models["(b) natural only"] = make_rf().fit(nat[FEAT_11], nat.label)
+    else:
+        print("(b) natural only: not trained, the natural rows hold one class")
+    models["(c) synthetic + natural"] = make_rf().fit(both[FEAT_11], both.label)
     rows = []
     for setname, d in [("live main, 900 clean", live_targets(ROOT / "workstream_c/results/live_results_main.csv")),
                        ("entry-point s42, 100 clean", live_targets(ROOT / "workstream_c/results/live_results_entrypoint_s42.csv", 42))]:
